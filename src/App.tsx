@@ -52,6 +52,7 @@ export default function App() {
   const [summary, setSummary] = useState<IndicatorSummary | null>(null);
   const [marketLoading, setMarketLoading] = useState<boolean>(true);
   const [marketError, setMarketError] = useState<string | null>(null);
+  const [streamConnected, setStreamConnected] = useState<boolean>(false);
 
   const [activeSignal, setActiveSignal] = useState<TradingSignal | null>(null);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
@@ -106,9 +107,11 @@ export default function App() {
   }, []);
 
   const fetchMarketData = useCallback(
-    async (forceRefresh = false) => {
-      setMarketLoading(true);
-      setMarketError(null);
+    async (forceRefresh = false, silent = false) => {
+      if (!silent) {
+        setMarketLoading(true);
+        setMarketError(null);
+      }
       try {
         const params = new URLSearchParams({
           assetId: selectedAssetId,
@@ -119,22 +122,29 @@ export default function App() {
         const res = await fetch(`/api/market-data?${params.toString()}`);
         const data = await res.json();
         if (!res.ok) {
-          setMarketError(data.message || 'Unable to load market data.');
-          setMarketData(null);
-          setSeries(null);
-          setSummary(null);
+          if (!silent) {
+            setMarketError(data.message || 'Unable to load market data.');
+            setMarketData(null);
+            setSeries(null);
+            setSummary(null);
+          }
         } else {
           setMarketData(data.marketData);
           setSeries(data.indicators?.series ?? null);
           setSummary(data.indicators?.summary ?? null);
+          setMarketError(null);
         }
       } catch {
-        setMarketError('Network error while connecting to TradeVision AI market data service.');
-        setMarketData(null);
-        setSeries(null);
-        setSummary(null);
+        if (!silent) {
+          setMarketError('Network error while connecting to TradeVision AI market data service.');
+          setMarketData(null);
+          setSeries(null);
+          setSummary(null);
+        }
       } finally {
-        setMarketLoading(false);
+        if (!silent) {
+          setMarketLoading(false);
+        }
       }
     },
     [selectedAssetId, timeframe, strategyConfig.maxStalenessSeconds]
@@ -146,21 +156,62 @@ export default function App() {
     fetchHistory();
   }, [canViewTerminal, fetchProviders, fetchHistory]);
 
+  // Initial market fetch whenever selected asset or timeframe changes
   useEffect(() => {
     if (!canViewTerminal) return;
     setActiveSignal(null);
     setSignalError(null);
-    fetchMarketData(false);
+    fetchMarketData(false, false);
   }, [canViewTerminal, fetchMarketData]);
 
-  // Auto-refresh live feed every 30s when viewing Terminal on an active market
+  // Real-time Server-Sent Events live tick stream for the selected market
   useEffect(() => {
-    if (!canViewTerminal || activeTab !== 'terminal' || selectedAsset.isOtc) return;
-    const timer = setInterval(() => {
-      fetchMarketData(false);
-    }, 30_000);
-    return () => clearInterval(timer);
-  }, [canViewTerminal, activeTab, selectedAsset.isOtc, fetchMarketData]);
+    if (!canViewTerminal || activeTab !== 'terminal' || selectedAsset.isOtc) {
+      setStreamConnected(false);
+      return;
+    }
+
+    const params = new URLSearchParams({
+      assetId: selectedAssetId,
+      timeframe,
+      maxStalenessSeconds: String(strategyConfig.maxStalenessSeconds),
+    });
+    const es = new EventSource(`/api/market-data/stream?${params.toString()}`);
+
+    const onMarket = (evt: MessageEvent) => {
+      try {
+        const payload = JSON.parse(evt.data);
+        if (payload?.marketData) {
+          setMarketData(payload.marketData);
+          setSeries(payload.indicators?.series ?? null);
+          setSummary(payload.indicators?.summary ?? null);
+          setMarketLoading(false);
+          setMarketError(null);
+          setStreamConnected(payload.marketData.status === 'OK');
+        }
+      } catch {
+        // Ignore malformed event chunk
+      }
+    };
+
+    es.addEventListener('market', onMarket as EventListener);
+    es.onerror = () => {
+      setStreamConnected(false);
+    };
+
+    return () => {
+      setStreamConnected(false);
+      es.removeEventListener('market', onMarket as EventListener);
+      es.close();
+    };
+  }, [
+    canViewTerminal,
+    activeTab,
+    selectedAssetId,
+    selectedAsset.isOtc,
+    timeframe,
+    strategyConfig.maxStalenessSeconds,
+  ]);
 
   const handleGenerateSignal = async () => {
     if (activeTab !== 'terminal') {
@@ -320,7 +371,7 @@ export default function App() {
                   <span>{marketLoading ? 'Fetching feed...' : marketData?.providerName || 'Unavailable'}</span>
                   <span aria-hidden="true">·</span>
                   <span className={`font-mono font-medium ${marketLoading ? 'text-slate-400' : freshnessColor}`}>
-                    {marketLoading ? 'LOADING' : freshness}
+                    {marketLoading ? 'LOADING' : streamConnected ? 'LIVE STREAM' : freshness}
                   </span>
                   {!marketLoading && marketData?.lastCandleTime && (
                     <span className="font-mono tabular-nums">

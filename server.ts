@@ -93,6 +93,74 @@ async function startServer() {
     });
   });
 
+  app.get('/api/market-data/stream', async (req, res) => {
+    const asset = validateAssetId(req.query.assetId);
+    if (!asset) {
+      res.status(400).json({ error: 'INVALID_ASSET', message: 'Unknown or missing assetId.' });
+      return;
+    }
+
+    const timeframe = validateTimeframe(req.query.timeframe);
+    if (!timeframe) {
+      res.status(400).json({ error: 'INVALID_TIMEFRAME', message: 'Unsupported timeframe.' });
+      return;
+    }
+
+    const maxStalenessRaw = Number(req.query.maxStalenessSeconds);
+    const maxStalenessSeconds =
+      Number.isFinite(maxStalenessRaw) && maxStalenessRaw >= 30 && maxStalenessRaw <= 86400
+        ? Math.round(maxStalenessRaw)
+        : 300;
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    let closed = false;
+    let inFlight = false;
+
+    const pushSnapshot = async () => {
+      if (closed || inFlight) return;
+      inFlight = true;
+      try {
+        const marketData = await marketDataService.getLiveMarketSnapshot(
+          asset,
+          timeframe,
+          maxStalenessSeconds
+        );
+        if (closed) return;
+        const indicators =
+          marketData.status === 'OK' ? computeAllIndicators(marketData.candles) : null;
+        res.write(`event: market\ndata: ${JSON.stringify({ marketData, indicators })}\n\n`);
+      } catch {
+        // Keep stream alive; next tick retries cleanly
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    await pushSnapshot();
+
+    const intervalMs = asset.category === 'crypto' ? 2000 : 10000;
+    const tickTimer = setInterval(() => {
+      void pushSnapshot();
+    }, intervalMs);
+
+    const heartbeatTimer = setInterval(() => {
+      if (!closed) {
+        res.write(': keepalive\n\n');
+      }
+    }, 15000);
+
+    req.on('close', () => {
+      closed = true;
+      clearInterval(tickTimer);
+      clearInterval(heartbeatTimer);
+    });
+  });
+
   app.post('/api/signals/generate', async (req, res) => {
     const asset = validateAssetId(req.body?.assetId);
     if (!asset) {

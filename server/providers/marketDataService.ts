@@ -242,6 +242,203 @@ export class MarketDataService {
       unavailableReason: `DATA UNAVAILABLE: Upstream providers did not return usable candles for ${asset.symbol}. ${errors.join(' | ')}`,
     };
   }
+
+  private async fetchLiveSpotPrice(
+    asset: AssetDefinition
+  ): Promise<{ price: number; providerName: string } | null> {
+    // Prefer Kraken public ticker for crypto (zero API key, ~100ms latency)
+    if (asset.category === 'crypto' && asset.providerMappings.kraken) {
+      try {
+        const pair = asset.providerMappings.kraken;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(
+          `https://api.kraken.com/0/public/Ticker?pair=${encodeURIComponent(pair)}`,
+          {
+            signal: controller.signal,
+            headers: { Accept: 'application/json', 'User-Agent': 'TradeVisionAI/1.0' },
+          }
+        );
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = (await res.json()) as {
+            error?: string[];
+            result?: Record<string, { c?: [string, string] }>;
+          };
+          if (!data.error?.length && data.result) {
+            const firstKey = Object.keys(data.result)[0];
+            const lastStr = firstKey ? data.result[firstKey]?.c?.[0] : undefined;
+            const parsed = Number(lastStr);
+            if (Number.isFinite(parsed) && parsed > 0) {
+              return { price: parsed, providerName: 'Kraken Public OHLC' };
+            }
+          }
+        }
+      } catch {
+        // Fallback to Coinbase ticker below
+      }
+    }
+
+    if (asset.category === 'crypto' && asset.providerMappings.coinbase) {
+      try {
+        const product = asset.providerMappings.coinbase;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(
+          `https://api.exchange.coinbase.com/products/${encodeURIComponent(product)}/ticker`,
+          {
+            signal: controller.signal,
+            headers: { Accept: 'application/json', 'User-Agent': 'TradeVisionAI/1.0' },
+          }
+        );
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = (await res.json()) as { price?: string };
+          const parsed = Number(data.price);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            return { price: parsed, providerName: 'Coinbase Exchange Public API' };
+          }
+        }
+      } catch {
+        // Ignore transient failure
+      }
+    }
+
+    const tdKey = (process.env.TWELVEDATA_API_KEY || '').trim();
+    if (tdKey && asset.providerMappings.twelvedata) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch(
+          `https://api.twelvedata.com/price?symbol=${encodeURIComponent(
+            asset.providerMappings.twelvedata
+          )}&apikey=${encodeURIComponent(tdKey)}`,
+          { signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = (await res.json()) as { price?: string };
+          const parsed = Number(data.price);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            return { price: parsed, providerName: 'Twelve Data Market API' };
+          }
+        }
+      } catch {
+        // Ignore transient failure
+      }
+    }
+
+    const fhKey = (process.env.FINNHUB_API_KEY || '').trim();
+    if (fhKey && asset.providerMappings.finnhub) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch(
+          `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(
+            asset.providerMappings.finnhub
+          )}&token=${encodeURIComponent(fhKey)}`,
+          { signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = (await res.json()) as { c?: number };
+          const parsed = Number(data.c);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            return { price: parsed, providerName: 'Finnhub Market API' };
+          }
+        }
+      } catch {
+        // Ignore transient failure
+      }
+    }
+
+    return null;
+  }
+
+  async getLiveMarketSnapshot(
+    asset: AssetDefinition,
+    timeframe: Timeframe,
+    maxStalenessSeconds = DEFAULT_STRATEGY_CONFIG.maxStalenessSeconds
+  ): Promise<MarketDataResult> {
+    const base = await this.getMarketData(asset, timeframe, maxStalenessSeconds, false);
+    if (base.status !== 'OK' || base.candles.length === 0) {
+      return base;
+    }
+
+    const tick = await this.fetchLiveSpotPrice(asset);
+    if (!tick) {
+      return base;
+    }
+
+    const now = Date.now();
+    const tfMinutes =
+      timeframe === '1m'
+        ? 1
+        : timeframe === '5m'
+        ? 5
+        : timeframe === '10m'
+        ? 10
+        : timeframe === '15m'
+        ? 15
+        : timeframe === '30m'
+        ? 30
+        : timeframe === '1h'
+        ? 60
+        : 240;
+    const tfMs = tfMinutes * 60_000;
+    const currentBucketTime = Math.floor(now / tfMs) * tfMs;
+
+    const updatedCandles = base.candles.map((c) => ({ ...c }));
+    const last = updatedCandles[updatedCandles.length - 1];
+
+    if (currentBucketTime > last.time) {
+      const openPrice = last.close;
+      updatedCandles.push({
+        time: currentBucketTime,
+        open: openPrice,
+        high: Math.max(openPrice, tick.price),
+        low: Math.min(openPrice, tick.price),
+        close: tick.price,
+        volume: null,
+      });
+      if (updatedCandles.length > 360) {
+        updatedCandles.shift();
+      }
+    } else {
+      last.close = tick.price;
+      last.high = Math.max(last.high, tick.price);
+      last.low = Math.min(last.low, tick.price);
+    }
+
+    const latest = updatedCandles[updatedCandles.length - 1];
+    const prev = updatedCandles.length >= 2 ? updatedCandles[updatedCandles.length - 2] : latest;
+    const change = roundPrice(latest.close - prev.close, asset.decimals);
+    const changePct =
+      prev.close !== 0
+        ? Number((((latest.close - prev.close) / prev.close) * 100).toFixed(3))
+        : 0;
+
+    const cacheKey = `${asset.id}:${timeframe}`;
+    this.cache.set(cacheKey, {
+      expiresAt: now + getCacheTtlMs(timeframe),
+      fetchedAt: now,
+      candles: updatedCandles,
+      providerName: base.providerName,
+      aggregatedFrom: base.aggregatedFrom,
+      limitations: base.limitations,
+    });
+
+    return {
+      ...base,
+      candles: updatedCandles,
+      currentPrice: roundPrice(latest.close, asset.decimals),
+      priceChange: change,
+      priceChangePct: changePct,
+      lastCandleTime: latest.time,
+      fetchedAt: now,
+      freshness: 'LIVE',
+    };
+  }
 }
 
 export const marketDataService = new MarketDataService();
