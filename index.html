@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (desc && desc.get && !desc.set && desc.configurable) {
+            var currentFetch = window.fetch;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: desc.enumerable,
+              get: function () {
+                return currentFetch;
+              },
+              set: function (nextFetch) {
+                currentFetch = nextFetch;
+              },
+            });
+          }
+        } catch (_) {}
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var filename = event && typeof event.filename === 'string' ? event.filename : '';
+            var stack =
+              event && event.error && typeof event.error.stack === 'string'
+                ? event.error.stack
+                : '';
+            var isExtensionOrigin =
+              filename.indexOf('chrome-extension://') === 0 ||
+              (stack.indexOf('chrome-extension://') !== -1 &&
+                stack.indexOf('/src/') === -1 &&
+                stack.indexOf('/assets/') === -1);
+            if (isExtensionOrigin) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <title>TradeVision AI — Multi-Asset Trading Signal & Analysis Terminal</title>
+    <meta
+      name="description"
+      content="Multi-asset technical analysis, live candlestick charting, transparent trading signal generation, paper-trading evaluation, and walk-forward backtesting terminal."
+    />
+    <meta property="og:title" content="TradeVision AI — Multi-Asset Trading Signal & Analysis Terminal" />
+    <meta
+      property="og:description"
+      content="Multi-asset technical analysis, live candlestick charting, transparent trading signal generation, paper-trading evaluation, and walk-forward backtesting terminal."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#0A0D12] text-[#F1F5F9] antialiased selection:bg-[#2563EB]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "TradeVision AI",
+  "description": "Multi-asset technical analysis, live candlestick charting, transparent trading signal generation, paper-trading evaluation, and walk-forward backtesting terminal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

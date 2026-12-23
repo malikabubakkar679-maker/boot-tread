@@ -1,0 +1,363 @@
+[
+  {
+    "id": "sig_BTC-USD_15m_1798037642839",
+    "assetId": "BTC-USD",
+    "symbol": "BTC/USD",
+    "timeframe": "15m",
+    "direction": "DOWN / SELL",
+    "currentPrice": 46431.1,
+    "entryReferencePrice": 46431.1,
+    "invalidationLevel": 46743.4,
+    "modelConfidenceScore": 61,
+    "compositeScore": -60,
+    "generatedAt": 1798037642839,
+    "dataTimestamp": 1798037100000,
+    "dataFreshness": "LIVE",
+    "providerName": "Kraken Public OHLC",
+    "horizonBars": 5,
+    "evaluateAfter": 1798042142839,
+    "factors": [
+      {
+        "name": "EMA Trend Structure (9/21/50)",
+        "bias": "BEARISH",
+        "scoreContribution": -30,
+        "detail": "Bearish EMA stack (EMA9 46798.95 < EMA21 46984.21 < EMA50 47029.15) with price below EMA21."
+      },
+      {
+        "name": "Momentum (RSI 14)",
+        "bias": "BULLISH",
+        "scoreContribution": 15,
+        "detail": "RSI(14) is 25.5 (<= 30 oversold), indicating stretched downside and rebound potential."
+      },
+      {
+        "name": "MACD (12, 26, 9)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "MACD line below signal with expanding negative histogram (-82.24)."
+      },
+      {
+        "name": "Support/Resistance & ATR Volatility",
+        "bias": "BEARISH",
+        "scoreContribution": -20,
+        "detail": "Sufficient room below price before next support (45135.3), ATR 208.2."
+      }
+    ],
+    "explanation": "DOWN / SELL bias triggered with composite score -60 (threshold ±35, balanced mode). 3/4 technical dimensions align on 15m structure with ATR-adjusted invalidation at 46743.4.",
+    "aiCommentary": "Bearish confluence across bearish ema alignment (9 < 21 < 50), RSI(14) at 25.5, and MACD histogram -82.24 gives a 61/100 alignment score on 15m.",
+    "aiCommentarySource": "deterministic",
+    "riskWarning": "Model confidence score reflects multi-indicator confluence only—it is not a guaranteed probability of profit. Past technical setups and backtests do not guarantee future performance. Always manage position sizing and account for spread, fees, and slippage.",
+    "strategyConfig": {
+      "sensitivity": "balanced",
+      "horizonBars": 5,
+      "feeBps": 10,
+      "slippageBps": 5,
+      "maxStalenessSeconds": 300,
+      "rsiOversold": 30,
+      "rsiOverbought": 70
+    },
+    "aiSummary": {
+      "actionVerdict": "TRADE_NOW_SELL",
+      "headline": "TRADE NOW — SELL (BTC/USD)",
+      "shouldTradeNowReason": "Bearish confluence across bearish ema alignment (9 < 21 < 50), RSI(14) at 25.5, and MACD histogram -82.24 gives a 61/100 alignment score on 15m.",
+      "marketRegime": "Bearish EMA alignment (9 < 21 < 50)",
+      "keyRisks": [
+        "RSI(14) at 25.5 indicates stretched oversold conditions."
+      ],
+      "executionChecklist": [
+        "Reference short entry near 46431.10",
+        "Hard invalidation / stop reference at 46743.40",
+        "Evaluate setup over 5 15m bars (LIVE feed)"
+      ],
+      "source": "algorithmic"
+    },
+    "outcome": "PENDING",
+    "evaluatedAt": null,
+    "exitPrice": null,
+    "grossReturnPct": null,
+    "netReturnPct": null,
+    "evaluationNote": "Awaiting 5-bar horizon elapsed time before evaluation."
+  },
+  {
+    "id": "sig_BTC-USD_15m_1798036130060",
+    "assetId": "BTC-USD",
+    "symbol": "BTC/USD",
+    "timeframe": "15m",
+    "direction": "DOWN / SELL",
+    "currentPrice": 46692,
+    "entryReferencePrice": 46692,
+    "invalidationLevel": 46960.44,
+    "modelConfidenceScore": 56,
+    "compositeScore": -53,
+    "generatedAt": 1798036130060,
+    "dataTimestamp": 1798035300000,
+    "dataFreshness": "LIVE",
+    "providerName": "Kraken Public OHLC",
+    "horizonBars": 5,
+    "evaluateAfter": 1798040630060,
+    "factors": [
+      {
+        "name": "EMA Trend Structure (9/21/50)",
+        "bias": "BEARISH",
+        "scoreContribution": -15,
+        "detail": "Short-term bearish crossover (EMA9 < EMA21), though EMA50 alignment is mixed."
+      },
+      {
+        "name": "Momentum (RSI 14)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "RSI(14) is 31.6 and falling from 36.3 in bearish momentum zone."
+      },
+      {
+        "name": "MACD (12, 26, 9)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "MACD line below signal with expanding negative histogram (-57.71)."
+      },
+      {
+        "name": "Support/Resistance & ATR Volatility",
+        "bias": "BULLISH",
+        "scoreContribution": 12,
+        "detail": "Price is within 0.6× ATR of nearby support (46639.2), increasing bounce risk."
+      }
+    ],
+    "explanation": "DOWN / SELL bias triggered with composite score -53 (threshold ±35, balanced mode). 3/4 technical dimensions align on 15m structure with ATR-adjusted invalidation at 46960.44.",
+    "aiCommentary": "Bearish confluence across mixed / range-bound ema structure, RSI(14) at 31.6, and MACD histogram -57.71 gives a 56/100 alignment score on 15m.",
+    "aiCommentarySource": "deterministic",
+    "riskWarning": "Model confidence score reflects multi-indicator confluence only—it is not a guaranteed probability of profit. Past technical setups and backtests do not guarantee future performance. Always manage position sizing and account for spread, fees, and slippage.",
+    "strategyConfig": {
+      "sensitivity": "balanced",
+      "horizonBars": 5,
+      "feeBps": 10,
+      "slippageBps": 5,
+      "maxStalenessSeconds": 300,
+      "rsiOversold": 30,
+      "rsiOverbought": 70
+    },
+    "aiSummary": {
+      "actionVerdict": "TRADE_NOW_SELL",
+      "headline": "TRADE NOW — SELL (BTC/USD)",
+      "shouldTradeNowReason": "Bearish confluence across mixed / range-bound ema structure, RSI(14) at 31.6, and MACD histogram -57.71 gives a 56/100 alignment score on 15m.",
+      "marketRegime": "Mixed / range-bound EMA structure",
+      "keyRisks": [
+        "Price is within 0.30x ATR of nearest support (46639.20).",
+        "RSI(14) at 31.6 indicates stretched oversold conditions."
+      ],
+      "executionChecklist": [
+        "Reference short entry near 46692.00",
+        "Hard invalidation / stop reference at 46960.44",
+        "Evaluate setup over 5 15m bars (LIVE feed)"
+      ],
+      "source": "algorithmic"
+    },
+    "outcome": "PENDING",
+    "evaluatedAt": null,
+    "exitPrice": null,
+    "grossReturnPct": null,
+    "netReturnPct": null,
+    "evaluationNote": "Awaiting 5-bar horizon elapsed time before evaluation."
+  },
+  {
+    "id": "sig_BTC-USD_15m_1798036026214",
+    "assetId": "BTC-USD",
+    "symbol": "BTC/USD",
+    "timeframe": "15m",
+    "direction": "DOWN / SELL",
+    "currentPrice": 46731.8,
+    "entryReferencePrice": 46731.8,
+    "invalidationLevel": 47000.24,
+    "modelConfidenceScore": 56,
+    "compositeScore": -53,
+    "generatedAt": 1798036026214,
+    "dataTimestamp": 1798035300000,
+    "dataFreshness": "LIVE",
+    "providerName": "Kraken Public OHLC",
+    "horizonBars": 5,
+    "evaluateAfter": 1798040526214,
+    "factors": [
+      {
+        "name": "EMA Trend Structure (9/21/50)",
+        "bias": "BEARISH",
+        "scoreContribution": -15,
+        "detail": "Short-term bearish crossover (EMA9 < EMA21), though EMA50 alignment is mixed."
+      },
+      {
+        "name": "Momentum (RSI 14)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "RSI(14) is 32.7 and falling from 36.3 in bearish momentum zone."
+      },
+      {
+        "name": "MACD (12, 26, 9)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "MACD line below signal with expanding negative histogram (-55.17)."
+      },
+      {
+        "name": "Support/Resistance & ATR Volatility",
+        "bias": "BULLISH",
+        "scoreContribution": 12,
+        "detail": "Price is within 0.6× ATR of nearby support (46639.2), increasing bounce risk."
+      }
+    ],
+    "explanation": "DOWN / SELL bias triggered with composite score -53 (threshold ±35, balanced mode). 3/4 technical dimensions align on 15m structure with ATR-adjusted invalidation at 47000.24.",
+    "aiCommentary": "Bearish confluence across mixed / range-bound ema structure, RSI(14) at 32.7, and MACD histogram -55.17241 gives a 56/100 alignment score on 15m.",
+    "aiCommentarySource": "deterministic",
+    "riskWarning": "Model confidence score reflects multi-indicator confluence only—it is not a guaranteed probability of profit. Past technical setups and backtests do not guarantee future performance. Always manage position sizing and account for spread, fees, and slippage.",
+    "strategyConfig": {
+      "sensitivity": "balanced",
+      "horizonBars": 5,
+      "feeBps": 10,
+      "slippageBps": 5,
+      "maxStalenessSeconds": 300,
+      "rsiOversold": 30,
+      "rsiOverbought": 70
+    },
+    "aiSummary": {
+      "actionVerdict": "TRADE_NOW_SELL",
+      "headline": "TRADE NOW — SELL (BTC/USD)",
+      "shouldTradeNowReason": "Bearish confluence across mixed / range-bound ema structure, RSI(14) at 32.7, and MACD histogram -55.17241 gives a 56/100 alignment score on 15m.",
+      "marketRegime": "Mixed / range-bound EMA structure",
+      "keyRisks": [
+        "Technical alignment is heuristic only; sudden macro/news volatility can invalidate technical levels."
+      ],
+      "executionChecklist": [
+        "Reference short entry near 46731.8",
+        "Hard invalidation / stop reference at 47000.24",
+        "Evaluate setup over 5 15m bars (LIVE feed)"
+      ],
+      "source": "algorithmic"
+    },
+    "outcome": "PENDING",
+    "evaluatedAt": null,
+    "exitPrice": null,
+    "grossReturnPct": null,
+    "netReturnPct": null,
+    "evaluationNote": "Awaiting 5-bar horizon elapsed time before evaluation."
+  },
+  {
+    "id": "sig_BTC-USD_15m_1798034473856",
+    "assetId": "BTC-USD",
+    "symbol": "BTC/USD",
+    "timeframe": "15m",
+    "direction": "DOWN / SELL",
+    "currentPrice": 46853.9,
+    "entryReferencePrice": 46853.9,
+    "invalidationLevel": 47101.31,
+    "modelConfidenceScore": 41,
+    "compositeScore": -40,
+    "generatedAt": 1798034473856,
+    "dataTimestamp": 1798034400000,
+    "dataFreshness": "LIVE",
+    "providerName": "Kraken Public OHLC",
+    "horizonBars": 5,
+    "evaluateAfter": 1798038973856,
+    "factors": [
+      {
+        "name": "EMA Trend Structure (9/21/50)",
+        "bias": "BEARISH",
+        "scoreContribution": -15,
+        "detail": "Short-term bearish crossover (EMA9 < EMA21), though EMA50 alignment is mixed."
+      },
+      {
+        "name": "Momentum (RSI 14)",
+        "bias": "NEUTRAL",
+        "scoreContribution": 0,
+        "detail": "RSI(14) at 36.6 sits in neutral territory (30–70)."
+      },
+      {
+        "name": "MACD (12, 26, 9)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "MACD line below signal with expanding negative histogram (-45.57)."
+      },
+      {
+        "name": "Support/Resistance & ATR Volatility",
+        "bias": "NEUTRAL",
+        "scoreContribution": 0,
+        "detail": "ATR(14) is 164.94 (0.35%); price sits mid-range between S/R levels."
+      }
+    ],
+    "explanation": "DOWN / SELL bias triggered with composite score -40 (threshold ±35, balanced mode). 2/4 technical dimensions align on 15m structure with ATR-adjusted invalidation at 47101.31.",
+    "aiCommentary": null,
+    "aiCommentarySource": "deterministic",
+    "riskWarning": "Model confidence score reflects multi-indicator confluence only—it is not a guaranteed probability of profit. Past technical setups and backtests do not guarantee future performance. Always manage position sizing and account for spread, fees, and slippage.",
+    "strategyConfig": {
+      "sensitivity": "balanced",
+      "horizonBars": 5,
+      "feeBps": 10,
+      "slippageBps": 5,
+      "maxStalenessSeconds": 300,
+      "rsiOversold": 30,
+      "rsiOverbought": 70
+    },
+    "outcome": "PENDING",
+    "evaluatedAt": null,
+    "exitPrice": null,
+    "grossReturnPct": null,
+    "netReturnPct": null,
+    "evaluationNote": "Awaiting 5-bar horizon elapsed time before evaluation."
+  },
+  {
+    "id": "sig_BTC-USD_15m_1798034318670",
+    "assetId": "BTC-USD",
+    "symbol": "BTC/USD",
+    "timeframe": "15m",
+    "direction": "DOWN / SELL",
+    "currentPrice": 46841.2,
+    "entryReferencePrice": 46841.2,
+    "invalidationLevel": 47099.31,
+    "modelConfidenceScore": 41,
+    "compositeScore": -40,
+    "generatedAt": 1798034318670,
+    "dataTimestamp": 1798033500000,
+    "dataFreshness": "LIVE",
+    "providerName": "Kraken Public OHLC",
+    "horizonBars": 5,
+    "evaluateAfter": 1798038818670,
+    "factors": [
+      {
+        "name": "EMA Trend Structure (9/21/50)",
+        "bias": "BEARISH",
+        "scoreContribution": -15,
+        "detail": "Short-term bearish crossover (EMA9 < EMA21), though EMA50 alignment is mixed."
+      },
+      {
+        "name": "Momentum (RSI 14)",
+        "bias": "NEUTRAL",
+        "scoreContribution": 0,
+        "detail": "RSI(14) at 35.8 sits in neutral territory (30–70)."
+      },
+      {
+        "name": "MACD (12, 26, 9)",
+        "bias": "BEARISH",
+        "scoreContribution": -25,
+        "detail": "MACD line below signal with expanding negative histogram (-38.80)."
+      },
+      {
+        "name": "Support/Resistance & ATR Volatility",
+        "bias": "NEUTRAL",
+        "scoreContribution": 0,
+        "detail": "ATR(14) is 172.07 (0.37%); price sits mid-range between S/R levels."
+      }
+    ],
+    "explanation": "DOWN / SELL bias triggered with composite score -40 (threshold ±35, balanced mode). 2/4 technical dimensions align on 15m structure with ATR-adjusted invalidation at 47099.31.",
+    "aiCommentary": null,
+    "aiCommentarySource": "deterministic",
+    "riskWarning": "Model confidence score reflects multi-indicator confluence only—it is not a guaranteed probability of profit. Past technical setups and backtests do not guarantee future performance. Always manage position sizing and account for spread, fees, and slippage.",
+    "strategyConfig": {
+      "sensitivity": "balanced",
+      "horizonBars": 5,
+      "feeBps": 10,
+      "slippageBps": 5,
+      "maxStalenessSeconds": 300,
+      "rsiOversold": 30,
+      "rsiOverbought": 70
+    },
+    "outcome": "PENDING",
+    "evaluatedAt": null,
+    "exitPrice": null,
+    "grossReturnPct": null,
+    "netReturnPct": null,
+    "evaluationNote": "Awaiting 5-bar horizon elapsed time before evaluation."
+  }
+]
